@@ -16,6 +16,10 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 
 - Monitoring dùng ít bộ nhớ hơn nhiều: biểu đồ trực tiếp được vẽ bằng shape thay vì Swift Charts. Màn hình làm mới mỗi 2 giây thay vì theo từng mẫu của mỗi container, và không làm mới khi cửa sổ không hiển thị; mẫu vẫn được thu thập mỗi giây.
 
+### Fixed
+
+- Menu bar: danh sách container hiện lại đủ các dòng (tối đa khoảng bảy dòng, sau đó cuộn) thay vì co lại còn một dòng.
+
 ## [1.0.0-beta.2] - 2026-11-26
 
 Bản pre-release thứ hai của **1.0.0**, bản đầu tiên do GitHub Actions build. Vẫn ký ad-hoc, chưa notarize bởi Apple; DMG có attestation nguồn gốc build (`gh attestation verify ColimaX-1.0.0-beta.2.dmg -R trongcong/colimax`).

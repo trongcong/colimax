@@ -5,6 +5,9 @@ import SwiftUI
 struct MenuContentView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
+    /// Measured height of the container rows; the list grows to fit them up to `maxListHeight`.
+    @State private var listHeight: CGFloat = 0
+    private static let maxListHeight: CGFloat = 360
 
     var body: some View {
         VStack(spacing: 0) {
@@ -92,15 +95,20 @@ struct MenuContentView: View {
         } else if store.containers.isEmpty {
             placeholder(String(localized: "No containers yet"), systemImage: "shippingbox")
         } else {
+            // A ScrollView in a MenuBarExtra window has no ideal height, so `maxHeight` alone lets it
+            // collapse to about one row. Measure the rows and size the scroll view to fit them, up to
+            // `maxListHeight` (then it scrolls). VStack, not LazyVStack: the menu shows few rows and a
+            // lazy stack only reports an estimated height.
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 2) {
                     ForEach(store.containers.sorted { ($0.isRunning ? 0 : 1, $0.name) < ($1.isRunning ? 0 : 1, $1.name) }) { container in
                         MenuContainerRow(container: container) { openMain(focus: container.id) }
                     }
                 }
                 .padding(.vertical, 6)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             }
-            .frame(maxHeight: 360)
+            .frame(height: min(max(listHeight, 1), Self.maxListHeight))
         }
     }
 
