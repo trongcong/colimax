@@ -94,7 +94,7 @@ The dependency rule still applies within and across folders: a feature's views d
 - Docker: `GET /events` (container, image, volume, network). Each event marks which data type needs reloading; events are coalesced for 300 ms and then reloaded once. Each type reloads independently, so one failing endpoint does not block the others (`AppStore.reload`).
 - If the events stream drops: wait 3 s, run `refreshProfiles`, and reconnect if the VM is still running.
 - Colima has no event API: `DirectoryWatcher` (kqueue via `DispatchSource`) watches `~/.colima/_lima` and each instance directory; changes are debounced for 600 ms and then `colima list` runs. Polling `colima list` every 30 s is only a fallback.
-- Resource metrics are sampled only while the screen is open: Dashboard every 15 s, paused while the window is minimized, hidden or covered (`colima ssh` reading `/proc`, `df`), Monitoring via the `/stats` stream.
+- Resource metrics are sampled only while the screen is open: Dashboard every 15 s, paused while the window is minimized, hidden or covered (`colima ssh` reading `/proc`, `df`), Monitoring via the `/stats` stream (screen updates pause while the window can't be seen, the streams stay open).
 
 ## 3. Docker endpoint
 

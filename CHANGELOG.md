@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Monitoring refreshes the table once per second instead of once per container sample.
+- Monitoring uses much less memory: the live charts are drawn with plain shapes instead of Swift Charts. The screen refreshes every 2 seconds instead of once per container sample, and not at all while the window can't be seen; samples are still collected every second.
 
 ## [1.0.0-beta.2] - 2026-11-26
 

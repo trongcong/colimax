@@ -1,8 +1,7 @@
 import Foundation
 import Observation
 
-struct StatSample: Identifiable, Sendable {
-    let id = UUID()
+struct StatSample: Sendable {
     let date: Date
     let cpu: Double
     let memory: Int64
@@ -52,13 +51,16 @@ struct MonitorRow: Identifiable, Sendable {
 @Observable
 final class MonitorStore {
     static let historyLength = 90
+    /// Seconds between screen updates. Samples are still collected every second, so the charts keep their detail.
+    static let publishInterval = 2
 
     var stats: [String: ContainerLiveStats] = [:]
     var totalHistory: [StatSample] = []
 
-    /// Latest samples, published to `stats` once per second: one screen update (and at most one re-sort)
-    /// per second instead of one per container per second.
+    /// Latest samples, published to `stats` / `totalHistory` every `publishInterval` seconds: one screen update (and at
+    /// most one re-sort) for all containers together, and none while the window can't be seen.
     @ObservationIgnored private var pending: [String: ContainerLiveStats] = [:]
+    @ObservationIgnored private var pendingTotals: [StatSample] = []
     private var tasks: [String: Task<Void, Never>] = [:]
     private var aggregateTask: Task<Void, Never>?
 
@@ -85,9 +87,13 @@ final class MonitorStore {
         }
         if aggregateTask == nil {
             aggregateTask = Task { [weak self] in
+                var second = 0
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(1))
-                    self?.publish()
+                    second += 1
+                    // The first samples show up right away, then every `publishInterval` seconds.
+                    let due = second % Self.publishInterval == 0 || self?.stats.isEmpty == true
+                    self?.tick(publish: due && WindowVisibility.isMainWindowVisible)
                 }
             }
         }
@@ -100,6 +106,7 @@ final class MonitorStore {
         aggregateTask = nil
         stats.removeAll()
         pending.removeAll()
+        pendingTotals.removeAll()
         totalHistory.removeAll()
     }
 
@@ -117,10 +124,14 @@ final class MonitorStore {
         pending[id] = entry
     }
 
-    func publish() {
+    /// Adds a point to the totals (always, so the charts have no gap) and updates the screen if `publish` is set.
+    func tick(publish: Bool) {
         guard !pending.isEmpty else { return }
+        pendingTotals.append(StatSample(date: .now, cpu: pending.values.reduce(0) { $0 + $1.cpu },
+                                        memory: pending.values.reduce(0) { $0 + $1.memory }))
+        if pendingTotals.count > Self.historyLength { pendingTotals.removeFirst(pendingTotals.count - Self.historyLength) }
+        guard publish else { return }
         stats = pending
-        totalHistory.append(StatSample(date: .now, cpu: totalCPU, memory: totalMemory))
-        if totalHistory.count > Self.historyLength { totalHistory.removeFirst(totalHistory.count - Self.historyLength) }
+        totalHistory = pendingTotals
     }
 }
