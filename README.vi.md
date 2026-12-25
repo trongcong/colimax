@@ -209,7 +209,7 @@ Sources/ColimaX/
     ├── Monitoring/       # stats, lấy mẫu nền, cảnh báo tài nguyên
     ├── Diagnostics/      # chẩn đoán và Storage
     └── LocalDomains/     # reverse proxy Caddy
-Resources/                # Icon app, Localizable.strings en.lproj và vi.lproj
+Resources/                # Icon app, Localizable.strings cho en, tr và vi
 Tests/ColimaXTests/       # XCTest: unit + integration có điều kiện
 Tests/Runner/main.swift   # @main cho scripts/run-tests.sh
 scripts/                  # build, test, bản địa hoá, icon, DMG, notarize, phát hành
@@ -237,7 +237,7 @@ Tài liệu chính viết bằng tiếng Anh.
 
 ## Bản địa hoá
 
-Giao diện có tiếng Anh và tiếng Việt (`Resources/en.lproj`, `Resources/vi.lproj`). Mặc định theo ngôn ngữ hệ thống; có thể chọn ngôn ngữ khác trong Preferences (có hiệu lực sau khi mở lại app). `scripts/check-strings.sh` kiểm tra file strings, phát hiện chuỗi tiếng Việt viết cứng trong `Sources/ColimaX` và báo key còn thiếu trong `vi.lproj`.
+Giao diện có tiếng Anh, tiếng Thổ Nhĩ Kỳ và tiếng Việt (`Resources/{en,tr,vi}.lproj`). Mặc định theo ngôn ngữ hệ thống; có thể chọn ngôn ngữ khác trong Preferences (có hiệu lực sau khi mở lại app). `scripts/check-strings.sh` kiểm tra file strings, phát hiện chuỗi tiếng Việt viết cứng trong `Sources/ColimaX` và báo key còn thiếu trong `tr.lproj` hoặc `vi.lproj`.
 
 ## Trạng thái dự án
 

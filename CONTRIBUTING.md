@@ -27,7 +27,7 @@ ColimaX is released under the MIT license ([LICENSE](LICENSE)). Every contributi
 - Files holding user data (backups, logs, manifests) are written with `AtomicFile` or a temp-file-plus-rename, with permissions 0600.
 - Never write secret values to logs, Diagnostics results or error messages.
 - Do not add third-party dependencies without prior agreement (see ADR-3 in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
-- User-facing strings are localized: write them in English and add the Vietnamese translation to `Resources/vi.lproj/Localizable.strings`. `scripts/check-strings.sh` must pass.
+- User-facing strings are localized: write them in English and add the Turkish and Vietnamese translations to `Resources/{tr,vi}.lproj/Localizable.strings`. `scripts/check-strings.sh` must pass.
 
 ## Build and test before submitting
 

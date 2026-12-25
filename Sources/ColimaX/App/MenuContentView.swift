@@ -56,7 +56,7 @@ struct MenuContentView: View {
                         .lineLimit(1)
                         .frame(maxWidth: 160, alignment: .trailing)
                 } else {
-                    Text(store.selectedProfile?.status ?? String(localized: "No profile"))
+                    Text(store.selectedProfile?.statusTitle ?? String(localized: "No profile"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

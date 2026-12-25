@@ -111,7 +111,7 @@ enum RuntimeDiagnostics {
                 add(.ok, "Docker daemon", "/_ping OK")
             }
         } else {
-            add(.info, String(localized: "VM not running"), String(localized: "Profile \(profile.name): \(profile.status)"))
+            add(.info, String(localized: "VM not running"), String(localized: "Profile \(profile.name): \(profile.statusTitle)"))
         }
 
         // Socket permissions
@@ -174,7 +174,7 @@ enum RuntimeDiagnostics {
             return [DiagnosticItem(category: .runtime, severity: .ok, title: String(localized: "Configuration matches"), detail: String(localized: "The VM is running exactly as configured in colima.yaml"))]
         }
         return [DiagnosticItem(
-            category: .runtime, severity: .info, title: "Config drift",
+            category: .runtime, severity: .info, title: String(localized: "Config drift"),
             detail: String(localized: "colima.yaml differs from the running VM: \(diffs.joined(separator: ", "))"),
             recommendation: String(localized: "Restart the VM to apply (changing arch/runtime requires recreating the VM).")
         )]
@@ -205,7 +205,7 @@ enum RuntimeDiagnostics {
         var items: [DiagnosticItem] = []
         if config.vmType == "qemu" {
             items.append(DiagnosticItem(
-                category: .appleSilicon, severity: .info, title: "VM type qemu",
+                category: .appleSilicon, severity: .info, title: String(localized: "VM type qemu"),
                 detail: String(localized: "On Apple Silicon, vz uses Apple Virtualization.framework and supports virtiofs + Rosetta."),
                 recommendation: String(localized: "Consider vmType vz (requires recreating the VM).")
             ))

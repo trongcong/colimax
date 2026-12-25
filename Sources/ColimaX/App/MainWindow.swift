@@ -141,7 +141,7 @@ private struct SidebarStatus: View {
             StatusDot(color: store.operations.isOperationRunning ? .orange : (store.selectedProfile?.statusColor ?? .gray))
             VStack(alignment: .leading, spacing: 1) {
                 Text(store.selectedProfileName).font(.callout.weight(.medium))
-                Text(store.operations.isOperationRunning ? String(localized: "Processing…") : (store.selectedProfile?.status ?? "—"))
+                Text(store.operations.isOperationRunning ? String(localized: "Processing…") : (store.selectedProfile?.statusTitle ?? "—"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -165,7 +165,7 @@ struct ProfileToolbar: ToolbarContent {
                     Button {
                         store.select(profile.name)
                     } label: {
-                        Label("\(profile.name) — \(profile.status)",
+                        Label("\(profile.name) — \(profile.statusTitle)",
                               systemImage: profile.name == store.selectedProfileName ? "checkmark" : "circle")
                     }
                 }

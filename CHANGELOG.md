@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Turkish translation (Preferences → Language, or automatically when macOS is in Turkish). VM status, container detail tabs and two diagnostics titles are now translated too.
+
 ## [1.0.0-beta.2] - 2026-11-26
 
 Second pre-release of **1.0.0**, the first one built by GitHub Actions. Still ad-hoc signed and not notarized by Apple; the DMG carries a build provenance attestation (`gh attestation verify ColimaX-1.0.0-beta.2.dmg -R trongcong/colimax`).

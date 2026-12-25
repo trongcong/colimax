@@ -8,6 +8,10 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 
 ## [Unreleased]
 
+### Added
+
+- Bản dịch tiếng Thổ Nhĩ Kỳ (Preferences → Ngôn ngữ, hoặc tự động khi macOS dùng tiếng Thổ Nhĩ Kỳ). Trạng thái VM, các tab chi tiết container và hai tiêu đề chẩn đoán nay cũng được dịch.
+
 ## [1.0.0-beta.2] - 2026-11-26
 
 Bản pre-release thứ hai của **1.0.0**, bản đầu tiên do GitHub Actions build. Vẫn ký ad-hoc, chưa notarize bởi Apple; DMG có attestation nguồn gốc build (`gh attestation verify ColimaX-1.0.0-beta.2.dmg -R trongcong/colimax`).
