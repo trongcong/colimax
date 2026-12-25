@@ -82,7 +82,7 @@ Rules:
 
 | ID | Feature | Priority | Status | Release | Code | Notes |
 |---|---|---|---|---|---|---|
-| C8 | Monitoring: per-container CPU/RAM/Net/Block I/O (streaming) | Core | Verified (service layer) | 1.0.0 | `MonitoringView`, `MonitorStore` | 90-sample history kept in memory. Integration: testStatsOneShotAndMetricsHistory |
+| C8 | Monitoring: per-container CPU/RAM/Net/Block I/O (streaming) | Core | Verified (service layer) | 1.0.0 | `MonitoringView`, `MonitorStore` | 90-sample history kept in memory. Every column sorts; samples are published to the view once per second. Unit: MonitorRowTests. Integration: testStatsOneShotAndMetricsHistory |
 | G13 | Storage: orphaned volumes, unused images, build cache, cleanup with confirmation | P1 | Verified (service layer) | 1.0.0 | `StorageReport`, `StorageView`, `StorageModel`, `DockerClient.pruneBuildCache/pruneStoppedContainers` | Integration: testStorageReportWithRealDiskUsage. Unit: StorageReportTests |
 | G20 | Resource threshold alerts, persisted history | P2 | Verified (service layer) | 1.0.0 | `ResourceAlerts.swift` (`AlertEvaluator`, `MetricsHistory`), `ResourceWatcher` (`store.resources`), `MetricsHistorySheet` (MonitoringView), Preferences | Background sampling every minute (`/stats?stream=0`), 3 days of JSONL stored in Application Support, alerts on container CPU (% of the VM) / RAM (% of its limit) sustained for N minutes + VM disk, 90% hysteresis. Integration: testStatsOneShotAndMetricsHistory. Unit: AlertTests |
 

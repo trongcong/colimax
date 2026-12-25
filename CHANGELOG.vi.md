@@ -8,6 +8,14 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 
 ## [Unreleased]
 
+### Added
+
+- Monitoring: bấm tiêu đề cột để sắp xếp bảng container; cột số bắt đầu từ giá trị cao nhất.
+
+### Changed
+
+- Monitoring làm mới bảng mỗi giây một lần thay vì theo từng mẫu của mỗi container.
+
 ## [1.0.0-beta.2] - 2026-11-26
 
 Bản pre-release thứ hai của **1.0.0**, bản đầu tiên do GitHub Actions build. Vẫn ký ad-hoc, chưa notarize bởi Apple; DMG có attestation nguồn gốc build (`gh attestation verify ColimaX-1.0.0-beta.2.dmg -R trongcong/colimax`).

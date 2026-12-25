@@ -5,6 +5,7 @@ struct MonitoringView: View {
     @Environment(AppStore.self) private var store
     @State private var monitor = MonitorStore()
     @State private var showHistory = false
+    @State private var sortOrder = [MonitorRow.byName]
 
     private var running: [DockerContainer] { store.containers.filter(\.isRunning) }
 
@@ -37,37 +38,38 @@ struct MonitoringView: View {
             if running.isEmpty {
                 ContentUnavailableView("No running containers", systemImage: "chart.xyaxis.line").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(running) {
-                    TableColumn("Container") { container in
+                // Numeric columns sort highest first on the first click.
+                Table(MonitorRow.rows(store.containers, stats: monitor.stats, order: sortOrder), sortOrder: $sortOrder) {
+                    TableColumn("Container", sortUsing: MonitorRow.byName) { row in
                         HStack(spacing: 6) {
-                            StatusDot(color: container.stateColor)
-                            Text(container.name)
+                            StatusDot(color: row.container.stateColor)
+                            Text(row.name)
                         }
                     }
                     .width(min: 140, ideal: 180)
-                    TableColumn("CPU") { container in
-                        Text(monitor.stats[container.id].map { Format.percent($0.cpu) } ?? "…").monospacedDigit()
+                    TableColumn("CPU", sortUsing: KeyPathComparator(\.cpu, order: .reverse)) { row in
+                        Text(row.stats.map { Format.percent($0.cpu) } ?? "…").monospacedDigit()
                     }
                     .width(min: 60, ideal: 70)
-                    TableColumn("CPU trend") { container in
-                        Sparkline(samples: monitor.stats[container.id]?.history ?? [])
+                    TableColumn("CPU trend", sortUsing: KeyPathComparator(\.averageCPU, order: .reverse)) { row in
+                        Sparkline(samples: row.stats?.history ?? [])
                     }
                     .width(min: 100, ideal: 140)
-                    TableColumn("RAM") { container in
-                        if let stats = monitor.stats[container.id] {
+                    TableColumn("RAM", sortUsing: KeyPathComparator(\.memory, order: .reverse)) { row in
+                        if let stats = row.stats {
                             Text("\(Format.bytes(stats.memory)) / \(Format.bytes(stats.memoryLimit))").monospacedDigit()
                         } else {
                             Text("…")
                         }
                     }
                     .width(min: 120, ideal: 160)
-                    TableColumn("Net I/O") { container in
-                        Text(monitor.stats[container.id].map { "↓\(Format.bytes($0.netRx)) ↑\(Format.bytes($0.netTx))" } ?? "…")
+                    TableColumn("Net I/O", sortUsing: KeyPathComparator(\.networkTotal, order: .reverse)) { row in
+                        Text(row.stats.map { "↓\(Format.bytes($0.netRx)) ↑\(Format.bytes($0.netTx))" } ?? "…")
                             .monospacedDigit()
                     }
                     .width(min: 120, ideal: 150)
-                    TableColumn("Block I/O") { container in
-                        Text(monitor.stats[container.id].map { "R \(Format.bytes($0.blockRead)) W \(Format.bytes($0.blockWrite))" } ?? "…")
+                    TableColumn("Block I/O", sortUsing: KeyPathComparator(\.blockTotal, order: .reverse)) { row in
+                        Text(row.stats.map { "R \(Format.bytes($0.blockRead)) W \(Format.bytes($0.blockWrite))" } ?? "…")
                             .monospacedDigit()
                     }
                     .width(min: 120, ideal: 150)

@@ -19,6 +19,34 @@ struct ContainerLiveStats: Sendable {
     var history: [StatSample] = []
 }
 
+/// One row of the Monitoring table: a running container and its latest stats (nil until the first sample).
+struct MonitorRow: Identifiable, Sendable {
+    let container: DockerContainer
+    let stats: ContainerLiveStats?
+
+    var id: String { container.id }
+    var name: String { container.name }
+    // Sort keys. Containers without a sample yet sort below idle ones.
+    var cpu: Double { stats?.cpu ?? -1 }
+    var averageCPU: Double {
+        guard let history = stats?.history, !history.isEmpty else { return -1 }
+        return history.reduce(0) { $0 + $1.cpu } / Double(history.count)
+    }
+    var memory: Int64 { stats?.memory ?? -1 }
+    var networkTotal: Int64 { stats.map { $0.netRx + $0.netTx } ?? -1 }
+    var blockTotal: Int64 { stats.map { $0.blockRead + $0.blockWrite } ?? -1 }
+
+    static let byName = KeyPathComparator(\MonitorRow.name, comparator: .localizedStandard)
+
+    /// Rows for the running containers in `order`; equal values keep name order so rows don't swap at random.
+    static func rows(_ containers: [DockerContainer], stats: [String: ContainerLiveStats],
+                     order: [KeyPathComparator<MonitorRow>]) -> [MonitorRow] {
+        containers.filter(\.isRunning)
+            .map { MonitorRow(container: $0, stats: stats[$0.id]) }
+            .sorted(using: order + [byName])
+    }
+}
+
 /// Streams `/containers/{id}/stats` for every running container, only while the Monitoring screen is open.
 @MainActor
 @Observable
@@ -28,6 +56,9 @@ final class MonitorStore {
     var stats: [String: ContainerLiveStats] = [:]
     var totalHistory: [StatSample] = []
 
+    /// Latest samples, published to `stats` once per second: one screen update (and at most one re-sort)
+    /// per second instead of one per container per second.
+    @ObservationIgnored private var pending: [String: ContainerLiveStats] = [:]
     private var tasks: [String: Task<Void, Never>] = [:]
     private var aggregateTask: Task<Void, Never>?
 
@@ -41,6 +72,7 @@ final class MonitorStore {
             task.cancel()
             tasks[id] = nil
             stats[id] = nil
+            pending[id] = nil
         }
         for id in running where tasks[id] == nil {
             tasks[id] = Task { [weak self] in
@@ -55,7 +87,7 @@ final class MonitorStore {
             aggregateTask = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(1))
-                    self?.recordTotal()
+                    self?.publish()
                 }
             }
         }
@@ -67,11 +99,12 @@ final class MonitorStore {
         aggregateTask?.cancel()
         aggregateTask = nil
         stats.removeAll()
+        pending.removeAll()
         totalHistory.removeAll()
     }
 
-    private func record(_ id: String, _ sample: ContainerStats) {
-        var entry = stats[id] ?? ContainerLiveStats()
+    func record(_ id: String, _ sample: ContainerStats) {
+        var entry = pending[id] ?? ContainerLiveStats()
         entry.cpu = sample.cpuPercent
         entry.memory = sample.memoryUsed
         entry.memoryLimit = sample.memoryLimit
@@ -81,11 +114,12 @@ final class MonitorStore {
         entry.blockWrite = sample.blockWrite
         entry.history.append(StatSample(date: .now, cpu: entry.cpu, memory: entry.memory))
         if entry.history.count > Self.historyLength { entry.history.removeFirst(entry.history.count - Self.historyLength) }
-        stats[id] = entry
+        pending[id] = entry
     }
 
-    private func recordTotal() {
-        guard !stats.isEmpty else { return }
+    func publish() {
+        guard !pending.isEmpty else { return }
+        stats = pending
         totalHistory.append(StatSample(date: .now, cpu: totalCPU, memory: totalMemory))
         if totalHistory.count > Self.historyLength { totalHistory.removeFirst(totalHistory.count - Self.historyLength) }
     }
