@@ -1,8 +1,7 @@
 import Foundation
 import Observation
 
-struct StatSample: Identifiable, Sendable {
-    let id = UUID()
+struct StatSample: Sendable {
     let date: Date
     let cpu: Double
     let memory: Int64
@@ -19,15 +18,49 @@ struct ContainerLiveStats: Sendable {
     var history: [StatSample] = []
 }
 
+/// One row of the Monitoring table: a running container and its latest stats (nil until the first sample).
+struct MonitorRow: Identifiable, Sendable {
+    let container: DockerContainer
+    let stats: ContainerLiveStats?
+
+    var id: String { container.id }
+    var name: String { container.name }
+    // Sort keys. Containers without a sample yet sort below idle ones.
+    var cpu: Double { stats?.cpu ?? -1 }
+    var averageCPU: Double {
+        guard let history = stats?.history, !history.isEmpty else { return -1 }
+        return history.reduce(0) { $0 + $1.cpu } / Double(history.count)
+    }
+    var memory: Int64 { stats?.memory ?? -1 }
+    var networkTotal: Int64 { stats.map { $0.netRx + $0.netTx } ?? -1 }
+    var blockTotal: Int64 { stats.map { $0.blockRead + $0.blockWrite } ?? -1 }
+
+    static let byName = KeyPathComparator(\MonitorRow.name, comparator: .localizedStandard)
+
+    /// Rows for the running containers in `order`; equal values keep name order so rows don't swap at random.
+    static func rows(_ containers: [DockerContainer], stats: [String: ContainerLiveStats],
+                     order: [KeyPathComparator<MonitorRow>]) -> [MonitorRow] {
+        containers.filter(\.isRunning)
+            .map { MonitorRow(container: $0, stats: stats[$0.id]) }
+            .sorted(using: order + [byName])
+    }
+}
+
 /// Streams `/containers/{id}/stats` for every running container, only while the Monitoring screen is open.
 @MainActor
 @Observable
 final class MonitorStore {
     static let historyLength = 90
+    /// Seconds between screen updates. Samples are still collected every second, so the charts keep their detail.
+    static let publishInterval = 2
 
     var stats: [String: ContainerLiveStats] = [:]
     var totalHistory: [StatSample] = []
 
+    /// Latest samples, published to `stats` / `totalHistory` every `publishInterval` seconds: one screen update (and at
+    /// most one re-sort) for all containers together, and none while the window can't be seen.
+    @ObservationIgnored private var pending: [String: ContainerLiveStats] = [:]
+    @ObservationIgnored private var pendingTotals: [StatSample] = []
     private var tasks: [String: Task<Void, Never>] = [:]
     private var aggregateTask: Task<Void, Never>?
 
@@ -41,6 +74,7 @@ final class MonitorStore {
             task.cancel()
             tasks[id] = nil
             stats[id] = nil
+            pending[id] = nil
         }
         for id in running where tasks[id] == nil {
             tasks[id] = Task { [weak self] in
@@ -53,9 +87,13 @@ final class MonitorStore {
         }
         if aggregateTask == nil {
             aggregateTask = Task { [weak self] in
+                var second = 0
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .seconds(1))
-                    self?.recordTotal()
+                    second += 1
+                    // The first samples show up right away, then every `publishInterval` seconds.
+                    let due = second % Self.publishInterval == 0 || self?.stats.isEmpty == true
+                    self?.tick(publish: due && WindowVisibility.isMainWindowVisible)
                 }
             }
         }
@@ -67,11 +105,13 @@ final class MonitorStore {
         aggregateTask?.cancel()
         aggregateTask = nil
         stats.removeAll()
+        pending.removeAll()
+        pendingTotals.removeAll()
         totalHistory.removeAll()
     }
 
-    private func record(_ id: String, _ sample: ContainerStats) {
-        var entry = stats[id] ?? ContainerLiveStats()
+    func record(_ id: String, _ sample: ContainerStats) {
+        var entry = pending[id] ?? ContainerLiveStats()
         entry.cpu = sample.cpuPercent
         entry.memory = sample.memoryUsed
         entry.memoryLimit = sample.memoryLimit
@@ -81,12 +121,17 @@ final class MonitorStore {
         entry.blockWrite = sample.blockWrite
         entry.history.append(StatSample(date: .now, cpu: entry.cpu, memory: entry.memory))
         if entry.history.count > Self.historyLength { entry.history.removeFirst(entry.history.count - Self.historyLength) }
-        stats[id] = entry
+        pending[id] = entry
     }
 
-    private func recordTotal() {
-        guard !stats.isEmpty else { return }
-        totalHistory.append(StatSample(date: .now, cpu: totalCPU, memory: totalMemory))
-        if totalHistory.count > Self.historyLength { totalHistory.removeFirst(totalHistory.count - Self.historyLength) }
+    /// Adds a point to the totals (always, so the charts have no gap) and updates the screen if `publish` is set.
+    func tick(publish: Bool) {
+        guard !pending.isEmpty else { return }
+        pendingTotals.append(StatSample(date: .now, cpu: pending.values.reduce(0) { $0 + $1.cpu },
+                                        memory: pending.values.reduce(0) { $0 + $1.memory }))
+        if pendingTotals.count > Self.historyLength { pendingTotals.removeFirst(pendingTotals.count - Self.historyLength) }
+        guard publish else { return }
+        stats = pending
+        totalHistory = pendingTotals
     }
 }

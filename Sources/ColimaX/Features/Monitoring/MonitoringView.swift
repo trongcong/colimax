@@ -10,68 +10,14 @@ struct MonitoringView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                chartCard("Total CPU", value: Format.percent(monitor.totalCPU)) {
-                    Chart(monitor.totalHistory) {
-                        AreaMark(x: .value("t", $0.date), y: .value("CPU", $0.cpu))
-                            .foregroundStyle(.blue.opacity(0.25))
-                        LineMark(x: .value("t", $0.date), y: .value("CPU", $0.cpu))
-                            .foregroundStyle(.blue)
-                    }
-                    .chartYAxisLabel("%")
-                }
-                chartCard("Total RAM", value: Format.bytes(monitor.totalMemory)) {
-                    Chart(monitor.totalHistory) {
-                        AreaMark(x: .value("t", $0.date), y: .value("RAM", Double($0.memory) / 1_048_576))
-                            .foregroundStyle(.purple.opacity(0.25))
-                        LineMark(x: .value("t", $0.date), y: .value("RAM", Double($0.memory) / 1_048_576))
-                            .foregroundStyle(.purple)
-                    }
-                    .chartYAxisLabel("MB")
-                }
-            }
-            .padding(16)
+            MonitorTotals(monitor: monitor)
 
             Divider()
 
             if running.isEmpty {
                 ContentUnavailableView("No running containers", systemImage: "chart.xyaxis.line").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Table(running) {
-                    TableColumn("Container") { container in
-                        HStack(spacing: 6) {
-                            StatusDot(color: container.stateColor)
-                            Text(container.name)
-                        }
-                    }
-                    .width(min: 140, ideal: 180)
-                    TableColumn("CPU") { container in
-                        Text(monitor.stats[container.id].map { Format.percent($0.cpu) } ?? "…").monospacedDigit()
-                    }
-                    .width(min: 60, ideal: 70)
-                    TableColumn("CPU trend") { container in
-                        Sparkline(samples: monitor.stats[container.id]?.history ?? [])
-                    }
-                    .width(min: 100, ideal: 140)
-                    TableColumn("RAM") { container in
-                        if let stats = monitor.stats[container.id] {
-                            Text("\(Format.bytes(stats.memory)) / \(Format.bytes(stats.memoryLimit))").monospacedDigit()
-                        } else {
-                            Text("…")
-                        }
-                    }
-                    .width(min: 120, ideal: 160)
-                    TableColumn("Net I/O") { container in
-                        Text(monitor.stats[container.id].map { "↓\(Format.bytes($0.netRx)) ↑\(Format.bytes($0.netTx))" } ?? "…")
-                            .monospacedDigit()
-                    }
-                    .width(min: 120, ideal: 150)
-                    TableColumn("Block I/O") { container in
-                        Text(monitor.stats[container.id].map { "R \(Format.bytes($0.blockRead)) W \(Format.bytes($0.blockWrite))" } ?? "…")
-                            .monospacedDigit()
-                    }
-                    .width(min: 120, ideal: 150)
-                }
+                MonitorTable(monitor: monitor, containers: store.containers)
             }
         }
         // Open stats streams for running containers; re-sync whenever that set changes.
@@ -91,6 +37,25 @@ struct MonitoringView: View {
         }
         .sheet(isPresented: $showHistory) { MetricsHistorySheet() }
     }
+}
+
+// The totals and the table read the live stats in their own bodies, so an update leaves the rest of the screen
+// (toolbar, sheet) alone.
+
+private struct MonitorTotals: View {
+    let monitor: MonitorStore
+
+    var body: some View {
+        HStack(spacing: 16) {
+            chartCard("Total CPU", value: Format.percent(monitor.totalCPU)) {
+                LiveChart(samples: monitor.totalHistory, value: \.cpu, unit: "%", color: .blue)
+            }
+            chartCard("Total RAM", value: Format.bytes(monitor.totalMemory)) {
+                LiveChart(samples: monitor.totalHistory, value: { Double($0.memory) / 1_048_576 }, unit: "MB", color: .purple)
+            }
+        }
+        .padding(16)
+    }
 
     private func chartCard<C: View>(_ title: LocalizedStringKey, value: String, @ViewBuilder chart: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -107,18 +72,48 @@ struct MonitoringView: View {
     }
 }
 
-private struct Sparkline: View {
-    let samples: [StatSample]
+private struct MonitorTable: View {
+    let monitor: MonitorStore
+    let containers: [DockerContainer]
+    @State private var sortOrder = [MonitorRow.byName]
 
     var body: some View {
-        Chart(samples) {
-            LineMark(x: .value("t", $0.date), y: .value("CPU", $0.cpu))
-                .interpolationMethod(.monotone)
+        // Numeric columns sort highest first on the first click.
+        Table(MonitorRow.rows(containers, stats: monitor.stats, order: sortOrder), sortOrder: $sortOrder) {
+            TableColumn("Container", sortUsing: MonitorRow.byName) { row in
+                HStack(spacing: 6) {
+                    StatusDot(color: row.container.stateColor)
+                    Text(row.name)
+                }
+            }
+            .width(min: 140, ideal: 180)
+            TableColumn("CPU", sortUsing: KeyPathComparator(\.cpu, order: .reverse)) { row in
+                Text(row.stats.map { Format.percent($0.cpu) } ?? "…").monospacedDigit()
+            }
+            .width(min: 60, ideal: 70)
+            TableColumn("CPU trend", sortUsing: KeyPathComparator(\.averageCPU, order: .reverse)) { row in
+                Sparkline(samples: row.stats?.history ?? [])
+            }
+            .width(min: 100, ideal: 140)
+            TableColumn("RAM", sortUsing: KeyPathComparator(\.memory, order: .reverse)) { row in
+                if let stats = row.stats {
+                    Text(verbatim: "\(Format.bytes(stats.memory)) / \(Format.bytes(stats.memoryLimit))").monospacedDigit()
+                } else {
+                    Text("…")
+                }
+            }
+            .width(min: 120, ideal: 160)
+            TableColumn("Net I/O", sortUsing: KeyPathComparator(\.networkTotal, order: .reverse)) { row in
+                Text(row.stats.map { "↓\(Format.bytes($0.netRx)) ↑\(Format.bytes($0.netTx))" } ?? "…")
+                    .monospacedDigit()
+            }
+            .width(min: 120, ideal: 150)
+            TableColumn("Block I/O", sortUsing: KeyPathComparator(\.blockTotal, order: .reverse)) { row in
+                Text(row.stats.map { "R \(Format.bytes($0.blockRead)) W \(Format.bytes($0.blockWrite))" } ?? "…")
+                    .monospacedDigit()
+            }
+            .width(min: 120, ideal: 150)
         }
-        .chartXAxis(.hidden)
-        .chartYAxis(.hidden)
-        .chartYScale(domain: 0...max(5, samples.map(\.cpu).max() ?? 5))
-        .frame(height: 22)
     }
 }
 
