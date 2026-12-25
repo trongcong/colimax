@@ -209,7 +209,7 @@ Unit test (`Tests/ColimaXTests/StoreTests.swift`) dựng `AppStore(settings:serv
 4. Nếu model cần thêm gì từ app, mở rộng protocol context hẹp nhất (và phần conform của `AppStore`) thay vì truyền `AppStore`.
 5. Đưa nó ra thành `lazy var <name>Model` trên `AppStore`; view đọc `store.<name>Model`.
 6. Thao tác destructive xác nhận trong view (`Confirm.destructive` / `Confirm.typed`) trước khi gọi model. Gắn `accessibilityIdentifier` cho control quan trọng và thêm UI test với fixture khi luồng là destructive hoặc hiển thị secret.
-7. Thêm unit test dùng fake, cập nhật `docs/FEATURES.md` (+ `.vi.md`) và thêm chuỗi UI vào `Resources/vi.lproj`.
+7. Thêm unit test dùng fake, cập nhật `docs/FEATURES.md` (+ `.vi.md`) và thêm chuỗi UI vào `Resources/{tr,vi}.lproj`.
 
 ## 9. Quyết định thiết kế
 
@@ -251,6 +251,6 @@ Unit test (`Tests/ColimaXTests/StoreTests.swift`) dựng `AppStore(settings:serv
 | Vấn đề | Ảnh hưởng | Hướng xử lý |
 |---|---|---|
 | Socket chỉ được resolve khi kết nối | Endpoint đổi lúc runtime thì phải kết nối lại | Đã tự kết nối lại khi stream events bị ngắt |
-| Bản địa hoá (G18) đã implement: literal trong code là key tiếng Anh, bản dịch nằm trong `Resources/{en,vi}.lproj/Localizable.strings`, truy cập qua `String(localized:)` | Chuỗi mới phải thêm vào cả hai file `.lproj`; key chưa dịch sẽ fallback về tiếng Anh | `scripts/check-strings.sh` kiểm độ phủ key; `LocalizationTests` |
+| Bản địa hoá (G18) đã implement: literal trong code là key tiếng Anh, bản dịch nằm trong `Resources/{en,tr,vi}.lproj/Localizable.strings`, truy cập qua `String(localized:)` | Chuỗi mới phải thêm vào file `.lproj` của tr và vi; key chưa dịch sẽ fallback về tiếng Anh | `scripts/check-strings.sh` kiểm độ phủ key; `LocalizationTests` |
 | UI test (XCUITest) chỉ phủ xác nhận destructive và che secret trên fixture, cần Xcode + quyền Accessibility để chạy | Chưa chạy trong CI; các luồng khác vẫn kiểm tay | `scripts/ui-tests.sh` trước mỗi lần phát hành; checklist trong [TESTING.vi.md](TESTING.vi.md) |
 | Integration test (backup / restore database, Compose, proxy, Elasticsearch, vòng đời VM) cần VM Colima thật | Độ phủ trên máy thật phụ thuộc vào việc có người chạy; CI chỉ chạy unit test | Chạy lại `COLIMAX_INTEGRATION_ES=1 COLIMAX_INTEGRATION_VM=1 scripts/run-tests.sh --integration` và checklist kiểm tay trong [TESTING.vi.md](TESTING.vi.md) trước mỗi lần phát hành |

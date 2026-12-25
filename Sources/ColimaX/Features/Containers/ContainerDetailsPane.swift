@@ -47,7 +47,7 @@ struct ContainerDetailsPane: View {
             KeyValueRow(key: "Image", value: container.image)
             KeyValueRow(key: String(localized: "Command"), value: container.command ?? "—")
             KeyValueRow(key: String(localized: "Created"), value: container.createdDate.formatted(date: .abbreviated, time: .standard))
-            KeyValueRow(key: "Ports", value: container.portsDescription.isEmpty ? "—" : container.portsDescription)
+            KeyValueRow(key: String(localized: "Ports"), value: container.portsDescription.isEmpty ? "—" : container.portsDescription)
             if let project = container.composeProject {
                 KeyValueRow(key: "Compose", value: "\(project) / \(container.composeService ?? "—")")
             }

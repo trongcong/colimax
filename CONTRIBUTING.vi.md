@@ -27,7 +27,7 @@ ColimaX phát hành theo giấy phép MIT ([LICENSE](LICENSE)). Mọi đóng gó
 - File chứa dữ liệu người dùng (backup, log, manifest) được ghi bằng `AtomicFile` hoặc file tạm rồi rename, với quyền 0600.
 - Không bao giờ ghi giá trị secret vào log, kết quả Diagnostics hay thông báo lỗi.
 - Không thêm dependency bên thứ ba khi chưa thống nhất trước (xem ADR-3 trong [docs/ARCHITECTURE.vi.md](docs/ARCHITECTURE.vi.md)).
-- Chuỗi hiển thị cho người dùng phải được bản địa hoá: viết bằng tiếng Anh trong code và thêm bản dịch tiếng Việt vào `Resources/vi.lproj/Localizable.strings`. `scripts/check-strings.sh` phải pass.
+- Chuỗi hiển thị cho người dùng phải được bản địa hoá: viết bằng tiếng Anh trong code và thêm bản dịch tiếng Thổ Nhĩ Kỳ và tiếng Việt vào `Resources/{tr,vi}.lproj/Localizable.strings`. `scripts/check-strings.sh` phải pass.
 
 ## Build và test trước khi gửi
 

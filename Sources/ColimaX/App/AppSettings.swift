@@ -25,13 +25,14 @@ enum AppTheme: String, CaseIterable, Identifiable {
 /// Interface language (G18). `.system` follows the macOS language order; other choices
 /// override `AppleLanguages` in the app's defaults domain and take effect after a relaunch.
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case system, en, vi
+    case system, en, tr, vi
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .system: String(localized: "System")
         case .en: "English"
+        case .tr: "Türkçe"
         case .vi: "Tiếng Việt" // check-strings:allow (language name, not translated)
         }
     }

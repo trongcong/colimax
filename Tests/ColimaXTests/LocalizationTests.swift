@@ -3,8 +3,10 @@ import XCTest
 @testable import ColimaX
 #endif
 
-/// G18: checks the Vietnamese translation file in the repo (no .app bundle needed).
+/// G18: checks the translation files in the repo (no .app bundle needed).
 final class LocalizationTests: XCTestCase {
+    private static let translations = ["tr", "vi"]
+
     private static let repoRoot = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent() // ColimaXTests
         .deletingLastPathComponent() // Tests
@@ -27,17 +29,23 @@ final class LocalizationTests: XCTestCase {
         }.sorted()
     }
 
-    func testVietnameseStringsParse() throws {
-        let strings = try loadStrings("vi")
-        XCTAssertGreaterThan(strings.count, 300, "vi.lproj has too few translations")
-        for (key, value) in strings {
-            XCTAssertFalse(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "empty key")
-            XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "empty translation for \(key)")
+    func testTranslationsParse() throws {
+        for language in Self.translations {
+            let strings = try loadStrings(language)
+            XCTAssertGreaterThan(strings.count, 300, "\(language).lproj has too few translations")
+            for (key, value) in strings {
+                XCTAssertFalse(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "empty key")
+                XCTAssertFalse(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "\(language): empty translation for \(key)")
+            }
         }
     }
 
+    func testTranslationsHaveTheSameKeys() throws {
+        XCTAssertEqual(Set(try loadStrings("tr").keys), Set(try loadStrings("vi").keys))
+    }
+
     func testFormatSpecifiersMatch() throws {
-        for (key, value) in try loadStrings("vi") {
+        for (key, value) in try Self.translations.flatMap({ try loadStrings($0) }) {
             XCTAssertEqual(specifiers(key), specifiers(value), "format specifiers differ: \(key) → \(value)")
             XCTAssertEqual(key.components(separatedBy: "%%").count, value.components(separatedBy: "%%").count,
                            "%% count differs: \(key) → \(value)")
@@ -78,13 +86,20 @@ final class LocalizationTests: XCTestCase {
     func testLanguageMapping() {
         XCTAssertNil(AppLanguage.system.appleLanguages)
         XCTAssertEqual(AppLanguage.en.appleLanguages, ["en"])
+        XCTAssertEqual(AppLanguage.tr.appleLanguages, ["tr"])
         XCTAssertEqual(AppLanguage.vi.appleLanguages, ["vi"])
     }
 
-    /// Every vi string with a port / localhost takes the port as a string (`%@` + `Format.digits`), not a
+    /// Every translated string with a port / localhost takes the port as a string (`%@` + `Format.digits`), not a
     /// locale-formatted number; rendering with 3307 must give "3307", not "3.307".
-    func testVietnamesePortStringsRenderPlainDigits() throws {
-        let strings = try loadStrings("vi")
+    func testPortStringsRenderPlainDigits() throws {
+        for language in Self.translations { try checkPortStrings(language) }
+        XCTAssertEqual(String(format: try XCTUnwrap(loadStrings("vi")["Open localhost:%@"]), "3307"), "Mở localhost:3307")
+        XCTAssertEqual(String(format: try XCTUnwrap(loadStrings("tr")["Open localhost:%@"]), "3307"), "localhost:3307 Adresini Aç")
+    }
+
+    private func checkPortStrings(_ language: String) throws {
+        let strings = try loadStrings(language)
         let portKeys = strings.keys.filter { key in
             let lower = key.lowercased()
             return (lower.contains("port %@") || lower.contains("localhost:%@")) && key.contains("%")
@@ -94,10 +109,8 @@ final class LocalizationTests: XCTestCase {
             let value = try XCTUnwrap(strings[key])
             XCTAssertFalse(specifiers(key).contains { ["lld", "ld", "d", "i", "u", "llu", "lu"].contains($0) }, "port must be %@: \(key)")
             let args = specifiers(value).map { _ in "3307" as CVarArg }
-            let rendered = String(format: value, locale: Locale(identifier: "vi"), arguments: args)
+            let rendered = String(format: value, locale: Locale(identifier: language), arguments: args)
             XCTAssertTrue(rendered.contains("3307") && !rendered.contains("3.307"), rendered)
         }
-        let menu = try XCTUnwrap(strings["Open localhost:%@"])
-        XCTAssertEqual(String(format: menu, "3307"), "Mở localhost:3307")
     }
 }

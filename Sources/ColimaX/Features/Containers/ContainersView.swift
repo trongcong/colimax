@@ -209,6 +209,15 @@ struct ContainerDetailView: View {
     enum Tab: String, CaseIterable, Identifiable {
         case info = "Info", logs = "Logs", inspect = "Inspect", exec = "Exec"
         var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .info: String(localized: "Info")
+            case .logs: String(localized: "Logs")
+            case .inspect: String(localized: "Inspect")
+            case .exec: String(localized: "Exec")
+            }
+        }
     }
 
     /// Logs, or the tab named by `COLIMAX_UI_TEST_DETAIL_TAB` in a UI-test launch (demo screenshots).
@@ -236,7 +245,7 @@ struct ContainerDetailView: View {
             }
             .padding(10)
             Picker("", selection: $tab) {
-                ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(Tab.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
