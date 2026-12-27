@@ -84,7 +84,7 @@ Quy tắc:
 
 | ID | Tính năng | Ưu tiên | Trạng thái | Release | Code | Ghi chú |
 |---|---|---|---|---|---|---|
-| C8 | Monitoring: CPU/RAM/Net/Block I/O theo container (streaming) | Core | Verified (service layer) | 1.0.0 | `MonitoringView`, `MonitorStore` | Lịch sử 90 mẫu trong bộ nhớ. Integration: testStatsOneShotAndMetricsHistory |
+| C8 | Monitoring: CPU/RAM/Net/Block I/O theo container (streaming) | Core | Verified (service layer) | 1.0.0 | `MonitoringView`, `MonitorStore`, `LiveChart` | Lịch sử 90 mẫu trong bộ nhớ. Sắp xếp được theo mọi cột; mẫu được thu thập mỗi giây và hiển thị mỗi 2 giây, chỉ khi cửa sổ đang hiển thị. Unit: MonitorRowTests. Integration: testStatsOneShotAndMetricsHistory |
 | G13 | Storage: volume mồ côi, image không dùng, build cache, dọn dẹp có xác nhận | P1 | Verified (service layer) | 1.0.0 | `StorageReport`, `StorageView`, `StorageModel`, `DockerClient.pruneBuildCache/pruneStoppedContainers` | Integration: testStorageReportWithRealDiskUsage. Unit: StorageReportTests |
 | G20 | Cảnh báo ngưỡng tài nguyên, lưu lịch sử | P2 | Verified (service layer) | 1.0.0 | `ResourceAlerts.swift` (`AlertEvaluator`, `MetricsHistory`), `ResourceWatcher` (`store.resources`), `MetricsHistorySheet` (MonitoringView), Preferences | Lấy mẫu nền mỗi phút (`/stats?stream=0`), lưu 3 ngày JSONL trong Application Support, cảnh báo khi CPU container (% của VM) / RAM (% của limit) vượt ngưỡng liên tục N phút + disk VM, hysteresis 90%. Integration: testStatsOneShotAndMetricsHistory. Unit: AlertTests |
 

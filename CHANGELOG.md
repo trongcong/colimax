@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Monitoring: click a column header to sort the container table; numeric columns start with the highest value.
+
+### Changed
+
+- Monitoring uses much less memory: the live charts are drawn with plain shapes instead of Swift Charts. The screen refreshes every 2 seconds instead of once per container sample, and not at all while the window can't be seen; samples are still collected every second.
+
 ## [1.0.0-beta.2] - 2026-11-26
 
 Second pre-release of **1.0.0**, the first one built by GitHub Actions. Still ad-hoc signed and not notarized by Apple; the DMG carries a build provenance attestation (`gh attestation verify ColimaX-1.0.0-beta.2.dmg -R trongcong/colimax`).

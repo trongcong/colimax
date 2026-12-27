@@ -94,7 +94,7 @@ Quy tắc phụ thuộc vẫn áp dụng bên trong và giữa các thư mục: 
 - Docker: `GET /events` (container, image, volume, network). Mỗi event đánh dấu loại dữ liệu cần tải lại; event được gộp trong 300 ms rồi tải lại một lần. Mỗi loại tải lại độc lập, nên một endpoint lỗi không chặn các loại khác (`AppStore.reload`).
 - Nếu stream events bị ngắt: chờ 3 s, chạy `refreshProfiles`, và kết nối lại nếu VM vẫn đang chạy.
 - Colima không có event API: `DirectoryWatcher` (kqueue qua `DispatchSource`) theo dõi `~/.colima/_lima` và thư mục của từng instance; thay đổi được debounce 600 ms rồi mới chạy `colima list`. Polling `colima list` mỗi 30 s chỉ là phương án dự phòng.
-- Chỉ số tài nguyên chỉ được lấy mẫu khi màn hình đang mở: Dashboard mỗi 15 s, tạm dừng khi cửa sổ bị thu nhỏ, ẩn hoặc bị che (`colima ssh` đọc `/proc`, `df`), Monitoring qua stream `/stats`.
+- Chỉ số tài nguyên chỉ được lấy mẫu khi màn hình đang mở: Dashboard mỗi 15 s, tạm dừng khi cửa sổ bị thu nhỏ, ẩn hoặc bị che (`colima ssh` đọc `/proc`, `df`), Monitoring qua stream `/stats` (giao diện tạm dừng cập nhật khi cửa sổ không hiển thị, stream vẫn mở).
 
 ## 3. Docker endpoint
 
