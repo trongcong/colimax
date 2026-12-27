@@ -1,29 +1,32 @@
 #!/usr/bin/env bash
 # Localization checks (G18):
-#   1. plutil -lint both Localizable.strings files.
+#   1. plutil -lint every Localizable.strings file.
 #   2. No accented Vietnamese text in string literals under Sources/ColimaX
 #      (comments are ignored; a line containing `check-strings:allow` is exempt, e.g. language names).
 #   3. Every key used via String(localized:) or a SwiftUI initializer taking
-#      LocalizedStringKey (Text, Button, Label, Toggle, ...) exists in vi.lproj.
+#      LocalizedStringKey (Text, Button, Label, Toggle, ...) exists in tr.lproj and vi.lproj.
 #      Extraction is regex-based (best effort); missing keys are printed and fail the script.
 #
 #   scripts/check-strings.sh                 # check all of Sources/ColimaX
 #   scripts/check-strings.sh FILE.swift ...  # check only the given files
-#   VI_STRINGS=a.strings:b.strings scripts/check-strings.sh   # use other translation files
-#   SHOW_UNUSED=1 scripts/check-strings.sh   # list vi.lproj keys the extractor did not find
+#   STRINGS=a.strings:b.strings scripts/check-strings.sh   # use other translation files
+#   SHOW_UNUSED=1 scripts/check-strings.sh   # list translated keys the extractor did not find
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VI="Resources/vi.lproj/Localizable.strings"
+TRANSLATIONS=(Resources/tr.lproj/Localizable.strings Resources/vi.lproj/Localizable.strings)
 EN="Resources/en.lproj/Localizable.strings"
 STATUS=0
-for f in "$VI" "$EN"; do
+for f in "${TRANSLATIONS[@]}" "$EN"; do
   if [ ! -f "$f" ]; then echo "Missing $f" >&2; STATUS=1; continue; fi
   plutil -lint "$f" >/dev/null || { echo "plutil -lint failed: $f" >&2; STATUS=1; }
 done
 [ $STATUS -eq 0 ] || exit $STATUS
 
-python3 -I - "${VI_STRINGS:-$VI}" "${SHOW_UNUSED:-0}" "$@" <<'PY'
+[ -z "${STRINGS:-}" ] || TRANSLATIONS=("$STRINGS")
+for f in "${TRANSLATIONS[@]}"; do
+
+python3 -I - "$f" "${SHOW_UNUSED:-0}" "$@" <<'PY' || STATUS=1
 import os, re, subprocess, sys, json
 
 strings_paths = sys.argv[1].split(":")
@@ -168,6 +171,8 @@ if show_unused:
     print(f"Keys not found by the extractor ({len(unused)}; may be used via variables):")
     print("\n".join("  " + repr(k) for k in unused))
 if status == 0:
-    print(f"check-strings: OK ({len(files)} files, {len(used)} localized keys, {len(translations)} translations)")
+    print(f"check-strings: {sys.argv[1]} OK ({len(files)} files, {len(used)} localized keys, {len(translations)} translations)")
 sys.exit(status)
 PY
+done
+exit $STATUS

@@ -822,3 +822,9 @@
 "Containers running in %@ stop. Its images, volumes and settings are kept, and you can open it again at any time." = "Các container đang chạy trong %@ sẽ dừng. Image, volume và thiết lập của nó được giữ nguyên, bạn có thể mở lại bất cứ lúc nào.";
 "%@ is still running. Quit it from its menu bar icon." = "%@ vẫn đang chạy. Hãy thoát từ biểu tượng trên thanh menu.";
 "Two VMs use twice the memory and fight over published ports. %@ also switches the docker context back to itself every time it starts." = "Hai VM tốn gấp đôi bộ nhớ và tranh nhau các port đã publish. %@ cũng đổi docker context về chính nó mỗi lần khởi động.";
+
+/* Labels that used to bypass localization */
+"Config drift" = "Cấu hình bị lệch";
+"Exec" = "Exec";
+"Info" = "Thông tin";
+"VM type qemu" = "VM type qemu";

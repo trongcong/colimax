@@ -41,7 +41,7 @@ struct DashboardView: View {
         Card(title: "Colima — \(store.selectedProfileName)", systemImage: "server.rack") {
             HStack(spacing: 10) {
                 StatusDot(color: store.operations.isOperationRunning ? .orange : (store.selectedProfile?.statusColor ?? .gray))
-                Text(store.operations.isOperationRunning ? (store.operations.operation?.title ?? String(localized: "Processing")) : (store.selectedProfile?.status ?? String(localized: "No profile")))
+                Text(store.operations.isOperationRunning ? (store.operations.operation?.title ?? String(localized: "Processing")) : (store.selectedProfile?.statusTitle ?? String(localized: "No profile")))
                     .font(.title3.weight(.semibold))
                 Spacer()
                 if store.isRunning {
@@ -64,10 +64,10 @@ struct DashboardView: View {
                         spec("CPU", profile.cpus.map { String(localized: "\($0) cores") } ?? "—")
                         spec("RAM", profile.memory.map(Format.bytes) ?? "—")
                         spec(String(localized: "Disk"), profile.disk.map(Format.bytes) ?? "—")
-                        spec("Arch", profile.arch ?? "—")
+                        spec(String(localized: "Arch"), profile.arch ?? "—")
                     }
                     GridRow {
-                        spec("Runtime", profile.runtime ?? "—")
+                        spec(String(localized: "Runtime"), profile.runtime ?? "—")
                         spec(String(localized: "VM type"), config?.vmType ?? "—")
                         spec(String(localized: "Mount"), config?.mountType ?? "—")
                         spec(String(localized: "Address"), profile.address.flatMap { $0.isEmpty ? nil : $0 } ?? "—")

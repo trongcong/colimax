@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Monitoring: click a column header to sort the container table; numeric columns start with the highest value.
+- Turkish translation (Preferences → Language, or automatically when macOS is in Turkish). VM status, container detail tabs and two diagnostics titles are now translated too.
 
 ### Changed
 

@@ -21,7 +21,7 @@ enum UITestApp {
     ///   - screen: `Screen` raw value to open at launch (skips navigating through the Go menu).
     ///   - scenario: `UITestScenario` raw value in the app (`vm-stopped`, `slow-op`, `no-brew`, …).
     ///   - environment: extra launch environment (e.g. `COLIMAX_UI_TEST_OPEN_FILE`, `DOCKER_CONFIG`).
-    ///   - language: UI language (`en`, `vi`).
+    ///   - language: UI language (`en`, `tr`, `vi`).
     @MainActor
     static func launch(screen: String? = nil, scenario: String? = nil, environment: [String: String] = [:],
                        language: String = "en") -> XCUIApplication {

@@ -83,7 +83,7 @@ cat > "${APP_DIR}/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key><string>AppIcon</string>
     ${ICON_NAME_KEY}
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleLocalizations</key><array><string>en</string><string>vi</string></array>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>tr</string><string>vi</string></array>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 ColimaX contributors. MIT License.</string>
     <key>CFBundleShortVersionString</key><string>${VERSION}</string>
     <key>CFBundleVersion</key><string>${BUILD_NUMBER}</string>

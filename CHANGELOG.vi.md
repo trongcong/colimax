@@ -11,6 +11,7 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 ### Added
 
 - Monitoring: bấm tiêu đề cột để sắp xếp bảng container; cột số bắt đầu từ giá trị cao nhất.
+- Bản dịch tiếng Thổ Nhĩ Kỳ (Preferences → Ngôn ngữ, hoặc tự động khi macOS dùng tiếng Thổ Nhĩ Kỳ). Trạng thái VM, các tab chi tiết container và hai tiêu đề chẩn đoán nay cũng được dịch.
 
 ### Changed
 

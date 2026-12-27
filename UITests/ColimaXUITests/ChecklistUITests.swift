@@ -416,4 +416,11 @@ final class ChecklistUITests: XCTestCase {
         XCTAssertTrue(app.windows.firstMatch.staticTexts["Công cụ"].exists, "sidebar section Tools in Vietnamese")
         XCTAssertFalse(app.windows.firstMatch.staticTexts["Overview"].exists, "no English section title left")
     }
+
+    func testTurkishUIIsTranslated() {
+        launch(language: "tr")
+        XCTAssertTrue(app.windows.firstMatch.staticTexts["Genel Bakış"].waitForExistence(timeout: 5), "sidebar section Overview in Turkish")
+        XCTAssertTrue(app.windows.firstMatch.staticTexts["Araçlar"].exists, "sidebar section Tools in Turkish")
+        XCTAssertFalse(app.windows.firstMatch.staticTexts["Overview"].exists, "no English section title left")
+    }
 }

@@ -12,6 +12,14 @@ struct ColimaProfile: Decodable, Identifiable, Hashable, Sendable {
 
     var id: String { name }
     var isRunning: Bool { status.lowercased() == "running" }
+    /// `status` for display: the states colima reports are translated, anything else is shown as is.
+    var statusTitle: String {
+        switch status.lowercased() {
+        case "running": String(localized: "Running")
+        case "stopped": String(localized: "Stopped")
+        default: status
+        }
+    }
 
     var summary: String {
         var parts: [String] = []

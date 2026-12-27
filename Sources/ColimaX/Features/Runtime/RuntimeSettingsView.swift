@@ -21,7 +21,7 @@ struct RuntimeSettingsView: View {
         Form {
             Section("Profile") {
                 Picker("Profile", selection: Binding(get: { store.selectedProfileName }, set: { store.select($0) })) {
-                    ForEach(store.profiles) { Text(verbatim: "\($0.name) — \($0.status)").tag($0.name) }
+                    ForEach(store.profiles) { Text(verbatim: "\($0.name) — \($0.statusTitle)").tag($0.name) }
                 }
                 HStack {
                     Button("New Profile…", systemImage: "plus") { showCreate = true }

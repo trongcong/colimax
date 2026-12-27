@@ -209,7 +209,7 @@ Sources/ColimaX/
     ├── Monitoring/       # stats, background sampling, resource alerts
     ├── Diagnostics/      # diagnostics and Storage
     └── LocalDomains/     # Caddy reverse proxy
-Resources/                # App icon, en.lproj and vi.lproj Localizable.strings
+Resources/                # App icon, Localizable.strings for en, tr and vi
 Tests/ColimaXTests/       # XCTest: unit tests and conditional integration tests
 Tests/Runner/main.swift   # @main entry point used by scripts/run-tests.sh
 scripts/                  # build, test, localization, icon, DMG, notarize and release scripts
@@ -235,7 +235,7 @@ docs/                     # Architecture, features, roadmap, testing, audit, rel
 
 ## Localization
 
-The UI is available in English and Vietnamese (`Resources/en.lproj`, `Resources/vi.lproj`). By default it follows the system language; you can override it in Preferences (takes effect after restarting the app). `scripts/check-strings.sh` lints the string files, flags hard-coded Vietnamese literals in `Sources/ColimaX` and reports localization keys missing from `vi.lproj`.
+The UI is available in English, Turkish and Vietnamese (`Resources/{en,tr,vi}.lproj`). By default it follows the system language; you can override it in Preferences (takes effect after restarting the app). `scripts/check-strings.sh` lints the string files, flags hard-coded Vietnamese literals in `Sources/ColimaX` and reports localization keys missing from `tr.lproj` or `vi.lproj`.
 
 ## Project status
 

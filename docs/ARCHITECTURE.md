@@ -209,7 +209,7 @@ Unit tests (`Tests/ColimaXTests/StoreTests.swift`) build `AppStore(settings:serv
 4. If the model needs more from the app, extend the narrowest context protocol (and `AppStore`'s conformance) rather than passing `AppStore`.
 5. Expose it as a `lazy var <name>Model` on `AppStore`; the view reads `store.<name>Model`.
 6. Destructive actions confirm in the view (`Confirm.destructive` / `Confirm.typed`) before calling the model. Give the important controls an `accessibilityIdentifier` and add a UI test against the fixtures when the flow is destructive or shows secrets.
-7. Add a unit test with the fakes, update `docs/FEATURES.md` (+ `.vi.md`) and add UI strings to `Resources/vi.lproj`.
+7. Add a unit test with the fakes, update `docs/FEATURES.md` (+ `.vi.md`) and add UI strings to `Resources/{tr,vi}.lproj`.
 
 ## 9. Design decisions
 
@@ -251,6 +251,6 @@ Unit tests (`Tests/ColimaXTests/StoreTests.swift`) build `AppStore(settings:serv
 | Issue | Impact | Direction |
 |---|---|---|
 | The socket is resolved only on connect | An endpoint change at runtime requires reconnecting | Already reconnects when the events stream drops |
-| Localization (G18) is implemented: code literals are English keys, translations live in `Resources/{en,vi}.lproj/Localizable.strings`, accessed via `String(localized:)` | New strings must be added to both `.lproj` files; untranslated keys fall back to English | `scripts/check-strings.sh` checks key coverage; `LocalizationTests` |
+| Localization (G18) is implemented: code literals are English keys, translations live in `Resources/{en,tr,vi}.lproj/Localizable.strings`, accessed via `String(localized:)` | New strings must be added to the tr and vi `.lproj` files; untranslated keys fall back to English | `scripts/check-strings.sh` checks key coverage; `LocalizationTests` |
 | UI tests (XCUITest) cover destructive confirmations and secret masking against fixtures only, and need Xcode + Accessibility permission to run | Not run in CI yet; other flows are still checked manually | `scripts/ui-tests.sh` before each release; checklist in [TESTING.md](TESTING.md) |
 | Integration tests (database backup / restore, Compose, proxy, Elasticsearch, VM lifecycle) need a real Colima VM | Real-machine coverage depends on someone running them; CI runs unit tests only | Re-run `COLIMAX_INTEGRATION_ES=1 COLIMAX_INTEGRATION_VM=1 scripts/run-tests.sh --integration` and the manual checklist in [TESTING.md](TESTING.md) before each release |
