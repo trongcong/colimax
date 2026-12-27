@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Monitoring: click a column header to sort the container table; numeric columns start with the highest value.
-- Turkish translation (Preferences → Language, or automatically when macOS is in Turkish). VM status, container detail tabs and two diagnostics titles are now translated too.
+- Turkish translation (Preferences → Language, or automatically when macOS is in Turkish). VM status, container detail tabs and two diagnostics titles are now translated too. The Turkish file may lag behind: `scripts/check-strings.sh` only warns about keys missing there, which fall back to English.
 
 ### Changed
 
@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Menu bar: the container list shows its rows again (up to about seven, then it scrolls) instead of collapsing to a single row.
+- Monitoring: a container's stats stream is reopened when it ends or fails, and a container that has sent no sample for 10 seconds is no longer shown or added to the totals with its last reading. A late sample from a container that just stopped no longer lingers in the totals.
+- Monitoring: VoiceOver reads the CPU trend as its average and each total chart card as its title and current value.
 
 ## [1.0.0-beta.2] - 2026-11-26
 

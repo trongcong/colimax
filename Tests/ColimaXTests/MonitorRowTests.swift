@@ -30,6 +30,36 @@ final class MonitorRowTests: XCTestCase {
         XCTAssertEqual(try names(KeyPathComparator(\.blockTotal, order: .reverse)), ["db", "web10", "web2", "new"])
     }
 
+    /// CPU trend sorts by the average over the history, not by the latest sample or the sum.
+    func testSortsByAverageCPU() throws {
+        func stats(latest: Double, history: [Double]) -> ContainerLiveStats {
+            ContainerLiveStats(cpu: latest, history: history.map { StatSample(date: .now, cpu: $0, memory: 0) })
+        }
+        let containers = try [container("a"), container("b"), container("c"), container("new")]
+        let samples = [
+            // By latest sample: a, c, b. By sum: c (140), b (130), a (100). By average: b (43.3), a (33.3), c (20).
+            "a": stats(latest: 90, history: [5, 5, 90]),
+            "b": stats(latest: 10, history: [50, 70, 10]),
+            "c": stats(latest: 20, history: Array(repeating: 20, count: 7)),
+        ]
+        let order = MonitorRow.rows(containers, stats: samples, order: [KeyPathComparator(\.averageCPU, order: .reverse)])
+        XCTAssertEqual(order.map(\.name), ["b", "a", "c", "new"])
+    }
+
+    func testStaleSamplesAreDropped() throws {
+        let json = #"{"cpu_stats":{"cpu_usage":{"total_usage":1}},"precpu_stats":{"cpu_usage":{"total_usage":0}},"memory_stats":{"usage":10,"limit":100}}"#
+        let sample = try JSONDecoder().decode(ContainerStats.self, from: Data(json.utf8))
+        let monitor = MonitorStore()
+        monitor.record("a", sample)
+        monitor.tick(publish: true)
+        XCTAssertEqual(monitor.stats.count, 1)
+        // The stream went quiet: past `staleAfter` the frozen reading is neither shown nor summed.
+        monitor.tick(publish: true, now: .now.addingTimeInterval(MonitorStore.staleAfter + 1))
+        XCTAssertTrue(monitor.stats.isEmpty)
+        XCTAssertEqual(monitor.totalMemory, 0)
+        XCTAssertEqual(monitor.totalHistory.count, 1, "no point is added for a frozen reading")
+    }
+
     func testSamplesArePublishedTogether() throws {
         let json = #"{"cpu_stats":{"cpu_usage":{"total_usage":1}},"precpu_stats":{"cpu_usage":{"total_usage":0}},"memory_stats":{"usage":10,"limit":100}}"#
         let sample = try JSONDecoder().decode(ContainerStats.self, from: Data(json.utf8))

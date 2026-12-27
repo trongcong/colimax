@@ -35,7 +35,11 @@ struct Sparkline: View {
         SampleLine(values: values, top: max(5, values.max() ?? 5))
             .stroke(.blue, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             .frame(height: 20)
-            .accessibilityHidden(true)
+            // VoiceOver reads the trend as its average; the CPU column already reads the latest value.
+            .accessibilityElement()
+            .accessibilityLabel(Text("CPU trend"))
+            .accessibilityValue(values.isEmpty ? Text(verbatim: "…")
+                                : Text("Average \(Format.percent(values.reduce(0, +) / Double(values.count)))"))
     }
 }
 

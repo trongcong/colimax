@@ -4,8 +4,10 @@
 #   2. No accented Vietnamese text in string literals under Sources/ColimaX
 #      (comments are ignored; a line containing `check-strings:allow` is exempt, e.g. language names).
 #   3. Every key used via String(localized:) or a SwiftUI initializer taking
-#      LocalizedStringKey (Text, Button, Label, Toggle, ...) exists in tr.lproj and vi.lproj.
+#      LocalizedStringKey (Text, Button, Label, Toggle, ...) exists in vi.lproj.
 #      Extraction is regex-based (best effort); missing keys are printed and fail the script.
+#      tr.lproj is a community translation: keys missing there are only reported as a warning
+#      (they fall back to English); its other checks (empty values, format specifiers) still fail.
 #
 #   scripts/check-strings.sh                 # check all of Sources/ColimaX
 #   scripts/check-strings.sh FILE.swift ...  # check only the given files
@@ -24,9 +26,13 @@ done
 [ $STATUS -eq 0 ] || exit $STATUS
 
 [ -z "${STRINGS:-}" ] || TRANSLATIONS=("$STRINGS")
+# Translations whose missing keys are a warning, not a failure.
+PARTIAL_TRANSLATIONS=(Resources/tr.lproj/Localizable.strings)
 for f in "${TRANSLATIONS[@]}"; do
+partial=0
+for p in "${PARTIAL_TRANSLATIONS[@]}"; do [ "$f" != "$p" ] || partial=1; done
 
-python3 -I - "$f" "${SHOW_UNUSED:-0}" "$@" <<'PY' || STATUS=1
+CHECK_STRINGS_PARTIAL=$partial python3 -I - "$f" "${SHOW_UNUSED:-0}" "$@" <<'PY' || STATUS=1
 import os, re, subprocess, sys, json
 
 strings_paths = sys.argv[1].split(":")
@@ -157,10 +163,13 @@ if viet_hits:
     print(f"Vietnamese text left in string literals ({len(viet_hits)}):")
     print("\n".join("  " + h for h in viet_hits))
     status = 1
+partial = os.environ.get("CHECK_STRINGS_PARTIAL") == "1"
 if missing:
-    print(f"Keys missing from {':'.join(strings_paths)} ({len(missing)}):")
+    label = "warning: keys missing (shown in English)" if partial else "Keys missing"
+    print(f"{label} from {':'.join(strings_paths)} ({len(missing)}):")
     print("\n".join("  " + m for m in missing))
-    status = 1
+    if not partial:
+        status = 1
 for k, v in translations.items():
     if not v.strip():
         print(f"Empty translation for {k!r}"); status = 1
@@ -171,7 +180,8 @@ if show_unused:
     print(f"Keys not found by the extractor ({len(unused)}; may be used via variables):")
     print("\n".join("  " + repr(k) for k in unused))
 if status == 0:
-    print(f"check-strings: {sys.argv[1]} OK ({len(files)} files, {len(used)} localized keys, {len(translations)} translations)")
+    note = f", {len(missing)} missing (warning)" if missing else ""
+    print(f"check-strings: {sys.argv[1]} OK ({len(files)} files, {len(used)} localized keys, {len(translations)} translations{note})")
 sys.exit(status)
 PY
 done

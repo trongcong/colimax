@@ -53,6 +53,10 @@ final class MonitorStore {
     static let historyLength = 90
     /// Seconds between screen updates. Samples are still collected every second, so the charts keep their detail.
     static let publishInterval = 2
+    /// A container whose stream has sent nothing for this long is treated as having no data.
+    static let staleAfter: TimeInterval = 10
+    /// Wait before reopening a stats stream that ended or failed.
+    static let reconnectDelay: Duration = .seconds(2)
 
     var stats: [String: ContainerLiveStats] = [:]
     var totalHistory: [StatSample] = []
@@ -78,11 +82,20 @@ final class MonitorStore {
         }
         for id in running where tasks[id] == nil {
             tasks[id] = Task { [weak self] in
-                do {
-                    for try await sample in client.statsStream(id) {
-                        self?.record(id, sample)
-                    }
-                } catch {}
+                // Reopen the stream if it ends or fails while the container still runs; sync() cancels this
+                // task once the container stops.
+                while !Task.isCancelled {
+                    do {
+                        for try await sample in client.statsStream(id) {
+                            // A sample can still arrive after sync() cancelled this task for a stopped container.
+                            guard !Task.isCancelled else { return }
+                            self?.record(id, sample)
+                        }
+                    } catch {}
+                    guard !Task.isCancelled else { return }
+                    self?.dropSamples(of: id) // don't keep showing the last reading as live
+                    try? await Task.sleep(for: Self.reconnectDelay)
+                }
             }
         }
         if aggregateTask == nil {
@@ -124,9 +137,19 @@ final class MonitorStore {
         pending[id] = entry
     }
 
+    private func dropSamples(of id: String) {
+        pending[id] = nil
+    }
+
     /// Adds a point to the totals (always, so the charts have no gap) and updates the screen if `publish` is set.
-    func tick(publish: Bool) {
-        guard !pending.isEmpty else { return }
+    /// Containers whose last sample is older than `staleAfter` (a stream that stopped yielding without ending)
+    /// are left out, so a frozen reading is not shown or summed as live.
+    func tick(publish: Bool, now: Date = .now) {
+        pending = pending.filter { ($0.value.history.last?.date ?? .distantPast) > now.addingTimeInterval(-Self.staleAfter) }
+        guard !pending.isEmpty else {
+            if publish && !stats.isEmpty { stats = [:] }
+            return
+        }
         pendingTotals.append(StatSample(date: .now, cpu: pending.values.reduce(0) { $0 + $1.cpu },
                                         memory: pending.values.reduce(0) { $0 + $1.memory }))
         if pendingTotals.count > Self.historyLength { pendingTotals.removeFirst(pendingTotals.count - Self.historyLength) }

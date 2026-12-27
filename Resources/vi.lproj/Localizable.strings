@@ -587,6 +587,7 @@
 "Copy Last Error" = "Copy lỗi gần nhất";
 "CPU (% of VM)" = "CPU (% của VM)";
 "CPU trend" = "Xu hướng CPU";
+"Average %@" = "Trung bình %@";
 "Create Snapshot" = "Tạo snapshot";
 "Creating %@…" = "Đang tạo %@…";
 "Critical" = "Nghiêm trọng";

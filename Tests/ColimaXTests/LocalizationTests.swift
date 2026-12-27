@@ -40,8 +40,11 @@ final class LocalizationTests: XCTestCase {
         }
     }
 
-    func testTranslationsHaveTheSameKeys() throws {
-        XCTAssertEqual(Set(try loadStrings("tr").keys), Set(try loadStrings("vi").keys))
+    /// vi is the reference translation. tr may lag behind (missing keys fall back to English), but it must not
+    /// keep keys the app no longer has.
+    func testTurkishKeysAreASubsetOfVietnamese() throws {
+        let stale = Set(try loadStrings("tr").keys).subtracting(try loadStrings("vi").keys)
+        XCTAssertTrue(stale.isEmpty, "tr.lproj keys missing from vi.lproj: \(stale.sorted())")
     }
 
     func testFormatSpecifiersMatch() throws {

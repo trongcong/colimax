@@ -235,7 +235,7 @@ docs/                     # Architecture, features, roadmap, testing, audit, rel
 
 ## Localization
 
-The UI is available in English, Turkish and Vietnamese (`Resources/{en,tr,vi}.lproj`). By default it follows the system language; you can override it in Preferences (takes effect after restarting the app). `scripts/check-strings.sh` lints the string files, flags hard-coded Vietnamese literals in `Sources/ColimaX` and reports localization keys missing from `tr.lproj` or `vi.lproj`.
+The UI is available in English, Turkish and Vietnamese (`Resources/{en,tr,vi}.lproj`). By default it follows the system language; you can override it in Preferences (takes effect after restarting the app). `scripts/check-strings.sh` lints the string files, flags hard-coded Vietnamese literals in `Sources/ColimaX` and reports localization keys missing from `vi.lproj` (an error) or `tr.lproj` (a warning).
 
 ## Project status
 

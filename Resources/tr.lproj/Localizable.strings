@@ -587,6 +587,7 @@
 "Copy Last Error" = "Son Hatayı Kopyala";
 "CPU (% of VM)" = "CPU (VM yüzdesi)";
 "CPU trend" = "CPU eğilimi";
+"Average %@" = "Ortalama %@";
 "Create Snapshot" = "Snapshot Oluştur";
 "Creating %@…" = "%@ oluşturuluyor…";
 "Critical" = "Kritik";

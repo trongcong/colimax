@@ -237,7 +237,7 @@ Tài liệu chính viết bằng tiếng Anh.
 
 ## Bản địa hoá
 
-Giao diện có tiếng Anh, tiếng Thổ Nhĩ Kỳ và tiếng Việt (`Resources/{en,tr,vi}.lproj`). Mặc định theo ngôn ngữ hệ thống; có thể chọn ngôn ngữ khác trong Preferences (có hiệu lực sau khi mở lại app). `scripts/check-strings.sh` kiểm tra file strings, phát hiện chuỗi tiếng Việt viết cứng trong `Sources/ColimaX` và báo key còn thiếu trong `tr.lproj` hoặc `vi.lproj`.
+Giao diện có tiếng Anh, tiếng Thổ Nhĩ Kỳ và tiếng Việt (`Resources/{en,tr,vi}.lproj`). Mặc định theo ngôn ngữ hệ thống; có thể chọn ngôn ngữ khác trong Preferences (có hiệu lực sau khi mở lại app). `scripts/check-strings.sh` kiểm tra file strings, phát hiện chuỗi tiếng Việt viết cứng trong `Sources/ColimaX` và báo key còn thiếu trong `vi.lproj` (lỗi) hoặc `tr.lproj` (cảnh báo).
 
 ## Trạng thái dự án
 

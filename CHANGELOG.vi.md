@@ -11,7 +11,7 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 ### Added
 
 - Monitoring: bấm tiêu đề cột để sắp xếp bảng container; cột số bắt đầu từ giá trị cao nhất.
-- Bản dịch tiếng Thổ Nhĩ Kỳ (Preferences → Ngôn ngữ, hoặc tự động khi macOS dùng tiếng Thổ Nhĩ Kỳ). Trạng thái VM, các tab chi tiết container và hai tiêu đề chẩn đoán nay cũng được dịch.
+- Bản dịch tiếng Thổ Nhĩ Kỳ (Preferences → Ngôn ngữ, hoặc tự động khi macOS dùng tiếng Thổ Nhĩ Kỳ). Trạng thái VM, các tab chi tiết container và hai tiêu đề chẩn đoán nay cũng được dịch. File tiếng Thổ Nhĩ Kỳ có thể đi sau: `scripts/check-strings.sh` chỉ cảnh báo key còn thiếu ở đó, các key này hiện tiếng Anh.
 
 ### Changed
 
@@ -20,6 +20,8 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 ### Fixed
 
 - Menu bar: danh sách container hiện lại đủ các dòng (tối đa khoảng bảy dòng, sau đó cuộn) thay vì co lại còn một dòng.
+- Monitoring: luồng stats của container được mở lại khi bị ngắt hoặc lỗi, và container không gửi mẫu nào trong 10 giây không còn được hiển thị hay cộng vào tổng bằng số đo cuối cùng. Mẫu đến muộn của container vừa dừng không còn bị giữ lại trong tổng.
+- Monitoring: VoiceOver đọc xu hướng CPU theo giá trị trung bình, và đọc mỗi thẻ biểu đồ tổng theo tiêu đề và giá trị hiện tại.
 
 ## [1.0.0-beta.2] - 2026-11-26
 

@@ -66,6 +66,8 @@ private struct MonitorTotals: View {
             }
             chart().frame(height: 140)
         }
+        // VoiceOver reads the card as "<title>, <current value>"; the chart itself is hidden from it.
+        .accessibilityElement(children: .combine)
         .padding(14)
         .frame(maxWidth: .infinity)
         .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
