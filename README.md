@@ -6,7 +6,7 @@
 
 A native macOS app for managing Colima and Docker on Apple Silicon.
 
-![Version](https://img.shields.io/badge/version-1.0.0--beta.2-orange)
+![Version](https://img.shields.io/badge/version-1.0.0--beta.3-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![macOS](https://img.shields.io/badge/macOS-14%2B-lightgrey)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-black)
@@ -108,7 +108,7 @@ Install or update with one command ([read the script first](scripts/install.sh);
 curl -fsSL https://raw.githubusercontent.com/trongcong/colimax/main/scripts/install.sh | sh
 ```
 
-It downloads the newest release, checks its SHA-256 and copies ColimaX into `/Applications`. If the GitHub CLI is installed and signed in, it also verifies the build provenance (built by this repository's Release workflow from the release tag) and stops when that check fails. Files downloaded with curl are not quarantined, so Gatekeeper does not prompt: you are trusting this GitHub repository. The `.sha256` file comes from the same release as the DMG, so on its own it only catches a broken download, not a swapped file; the provenance check is what proves where the DMG came from. `COLIMAX_VERSION=1.0.0-beta.2` picks a version; `COLIMAX_APP_DIR=~/Applications` installs elsewhere.
+It downloads the newest release, checks its SHA-256 and copies ColimaX into `/Applications`. If the GitHub CLI is installed and signed in, it also verifies the build provenance (built by this repository's Release workflow from the release tag) and stops when that check fails. Files downloaded with curl are not quarantined, so Gatekeeper does not prompt: you are trusting this GitHub repository. The `.sha256` file comes from the same release as the DMG, so on its own it only catches a broken download, not a swapped file; the provenance check is what proves where the DMG came from. `COLIMAX_VERSION=1.0.0-beta.3` picks a version; `COLIMAX_APP_DIR=~/Applications` installs elsewhere.
 
 Or download the DMG yourself: drag ColimaX into Applications, open it once, then go to **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/ColimaX.app`). Compare `shasum -a 256 ColimaX-<version>.dmg` with the `.sha256` file. Releases built by GitHub Actions also carry a build provenance attestation: `gh attestation verify ColimaX-<version>.dmg -R trongcong/colimax` proves the DMG was built from this repository.
 
@@ -239,7 +239,7 @@ The UI is available in English, Turkish and Vietnamese (`Resources/{en,tr,vi}.lp
 
 ## Project status
 
-Version 1.0.0 is in beta (`1.0.0-beta.2`, ad-hoc signed); the final release will be signed with a Developer ID and notarized. It builds cleanly (Swift 6 strict concurrency, 0 warnings); unit, integration and UI tests pass against a real Colima VM, and the manual UI checklist has been done. Per-feature status and test results are tracked in [docs/FEATURES.md](docs/FEATURES.md).
+Version 1.0.0 is in beta (`1.0.0-beta.3`, ad-hoc signed); the final release will be signed with a Developer ID and notarized. It builds cleanly (Swift 6 strict concurrency, 0 warnings); unit, integration and UI tests pass against a real Colima VM, and the manual UI checklist has been done. Per-feature status and test results are tracked in [docs/FEATURES.md](docs/FEATURES.md).
 
 ## License
 

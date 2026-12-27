@@ -6,7 +6,7 @@
 
 Ứng dụng macOS native để quản lý Colima và Docker trên Apple Silicon.
 
-![Version](https://img.shields.io/badge/version-1.0.0--beta.2-orange)
+![Version](https://img.shields.io/badge/version-1.0.0--beta.3-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![macOS](https://img.shields.io/badge/macOS-14%2B-lightgrey)
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-arm64-black)
@@ -108,7 +108,7 @@ Cài hoặc cập nhật bằng một lệnh ([đọc script trước](scripts/i
 curl -fsSL https://raw.githubusercontent.com/trongcong/colimax/main/scripts/install.sh | sh
 ```
 
-Script tải bản mới nhất, kiểm SHA-256 rồi chép ColimaX vào `/Applications`. Nếu có GitHub CLI đã đăng nhập, script còn kiểm nguồn gốc build (build bởi workflow Release của repository này từ đúng tag) và dừng nếu kiểm không qua. File tải bằng curl không bị gắn quarantine nên Gatekeeper không hỏi: bạn đang tin repository GitHub này. File `.sha256` nằm cùng release với DMG, nên riêng nó chỉ phát hiện file tải bị hỏng, không phát hiện file bị tráo; bước kiểm nguồn gốc mới chứng minh DMG đến từ đâu. `COLIMAX_VERSION=1.0.0-beta.2` để chọn phiên bản; `COLIMAX_APP_DIR=~/Applications` để cài chỗ khác.
+Script tải bản mới nhất, kiểm SHA-256 rồi chép ColimaX vào `/Applications`. Nếu có GitHub CLI đã đăng nhập, script còn kiểm nguồn gốc build (build bởi workflow Release của repository này từ đúng tag) và dừng nếu kiểm không qua. File tải bằng curl không bị gắn quarantine nên Gatekeeper không hỏi: bạn đang tin repository GitHub này. File `.sha256` nằm cùng release với DMG, nên riêng nó chỉ phát hiện file tải bị hỏng, không phát hiện file bị tráo; bước kiểm nguồn gốc mới chứng minh DMG đến từ đâu. `COLIMAX_VERSION=1.0.0-beta.3` để chọn phiên bản; `COLIMAX_APP_DIR=~/Applications` để cài chỗ khác.
 
 Hoặc tự tải DMG: kéo ColimaX vào Applications, mở app một lần rồi vào **System Settings → Privacy & Security → Open Anyway** (hoặc chạy `xattr -dr com.apple.quarantine /Applications/ColimaX.app`). So `shasum -a 256 ColimaX-<version>.dmg` với file `.sha256`. Các bản do GitHub Actions build còn có attestation nguồn gốc build: `gh attestation verify ColimaX-<version>.dmg -R trongcong/colimax` chứng minh DMG được build từ chính repository này.
 
@@ -241,7 +241,7 @@ Giao diện có tiếng Anh, tiếng Thổ Nhĩ Kỳ và tiếng Việt (`Resour
 
 ## Trạng thái dự án
 
-Bản 1.0.0 đang beta (`1.0.0-beta.2`, ký ad-hoc); bản chính thức sẽ được ký Developer ID và notarize. Build sạch (Swift 6 strict concurrency, 0 warning); unit test, integration test và UI test đều pass trên VM Colima thật, checklist kiểm tay giao diện đã làm xong. Trạng thái từng tính năng và kết quả test: [docs/FEATURES.vi.md](docs/FEATURES.vi.md).
+Bản 1.0.0 đang beta (`1.0.0-beta.3`, ký ad-hoc); bản chính thức sẽ được ký Developer ID và notarize. Build sạch (Swift 6 strict concurrency, 0 warning); unit test, integration test và UI test đều pass trên VM Colima thật, checklist kiểm tay giao diện đã làm xong. Trạng thái từng tính năng và kết quả test: [docs/FEATURES.vi.md](docs/FEATURES.vi.md).
 
 ## Giấy phép
 

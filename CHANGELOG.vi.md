@@ -8,6 +8,10 @@ Mọi thay đổi đáng chú ý của ColimaX được ghi trong file này. B�
 
 ## [Unreleased]
 
+## [1.0.0-beta.3] - 2026-12-28
+
+Bản pre-release thứ ba của **1.0.0**, có những đóng góp đầu tiên từ bên ngoài: bản dịch tiếng Thổ Nhĩ Kỳ, sắp xếp theo cột và màn Monitoring nhẹ hơn nhiều, đều của [@sharkpaw](https://github.com/sharkpaw). Vẫn ký ad-hoc, chưa notarize bởi Apple; DMG có attestation nguồn gốc build (`gh attestation verify ColimaX-1.0.0-beta.3.dmg -R trongcong/colimax`).
+
 ### Added
 
 - Monitoring: bấm tiêu đề cột để sắp xếp bảng container; cột số bắt đầu từ giá trị cao nhất.

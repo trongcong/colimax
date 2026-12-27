@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0-beta.3] - 2026-12-28
+
+Third pre-release of **1.0.0**, with the project's first outside contributions: Turkish translation, column sorting and a much lighter Monitoring screen, all by [@sharkpaw](https://github.com/sharkpaw). Still ad-hoc signed and not notarized by Apple; the DMG carries a build provenance attestation (`gh attestation verify ColimaX-1.0.0-beta.3.dmg -R trongcong/colimax`).
+
 ### Added
 
 - Monitoring: click a column header to sort the container table; numeric columns start with the highest value.
